@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDD PRO — Админ панель</title>
+<style>
+  :root{
+    --primary:#1B8C5A; --primary-light:#4CAF7A; --primary-dark:#0F6B42;
+    --accent:#FFB020; --success:#22C55E; --warning:#F59E0B; --error:#EF4444; --info:#3B82F6;
+    --bg:#F8FAF9; --surface:#FFFFFF; --surface-variant:#F1F5F3; --border:#E2E8E5;
+    --text:#111827; --text-secondary:#6B7280;
+    --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-full:999px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);}
+  #login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;}
+  .login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:40px;width:360px;text-align:center;}
+  .login-card h1{font-size:22px;margin-bottom:4px;}
+  .login-card p{color:var(--text-secondary);font-size:14px;margin-bottom:24px;}
+  .login-card input{width:100%;padding:12px 14px;margin-bottom:12px;border:1px solid var(--border);border-radius:var(--radius-md);font-size:14px;}
+  .login-card button{width:100%;padding:14px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-lg);font-weight:600;font-size:15px;cursor:pointer;}
+  .login-card button:hover{background:var(--primary-dark);}
+  .login-hint{margin-top:14px;font-size:12px;color:var(--text-secondary);}
+
+  #app{display:none;min-height:100vh;grid-template-columns:240px 1fr;}
+  #app.active{display:grid;}
+  aside{background:var(--surface);border-right:1px solid var(--border);padding:20px 0;display:flex;flex-direction:column;}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:12px;}
+  .brand-logo{width:36px;height:36px;background:var(--primary);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;}
+  .brand-name{font-weight:700;font-size:16px;}
+  nav a{display:flex;align-items:center;gap:10px;padding:11px 20px;color:var(--text-secondary);text-decoration:none;font-size:14px;font-weight:500;cursor:pointer;border-left:3px solid transparent;}
+  nav a:hover{background:var(--surface-variant);}
+  nav a.active{color:var(--primary);border-left-color:var(--primary);background:rgba(27,140,90,0.06);font-weight:600;}
+  nav a .icon{width:18px;text-align:center;}
+  .sidebar-footer{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border);}
+  .sidebar-footer button{width:100%;padding:10px;background:none;border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;color:var(--text-secondary);font-size:13px;}
+
+  main{padding:28px 32px;overflow-y:auto;max-height:100vh;}
+  .page{display:none;}
+  .page.active{display:block;}
+  .page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+  .page-header h2{margin:0;font-size:22px;}
+  .page-header p{margin:4px 0 0;color:var(--text-secondary);font-size:13px;}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+  .kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;}
+  .kpi-card .kpi-label{font-size:13px;color:var(--text-secondary);margin-bottom:6px;}
+  .kpi-card .kpi-value{font-size:26px;font-weight:700;}
+  .kpi-card .kpi-delta{font-size:12px;color:var(--success);margin-top:4px;}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:20px;}
+  .card h3{margin:0 0 14px;font-size:16px;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:10px 12px;color:var(--text-secondary);font-weight:600;border-bottom:1px solid var(--border);font-size:12px;text-transform:uppercase;letter-spacing:.03em;}
+  td{padding:12px;border-bottom:1px solid var(--border);}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:var(--surface-variant);}
+
+  .badge{display:inline-block;padding:3px 10px;border-radius:var(--radius-full);font-size:11px;font-weight:700;}
+  .badge.green{background:rgba(34,197,94,.15);color:var(--success);}
+  .badge.amber{background:rgba(245,158,11,.15);color:var(--warning);}
+  .badge.red{background:rgba(239,68,68,.15);color:var(--error);}
+  .badge.gray{background:var(--surface-variant);color:var(--text-secondary);}
+
+  .btn{padding:8px 14px;border-radius:var(--radius-md);border:none;font-size:13px;font-weight:600;cursor:pointer;}
+  .btn-primary{background:var(--primary);color:#fff;}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-outline{background:none;border:1px solid var(--border);color:var(--text);}
+  .btn-outline:hover{background:var(--surface-variant);}
+  .btn-danger{background:rgba(239,68,68,.1);color:var(--error);}
+  .btn-danger:hover{background:rgba(239,68,68,.2);}
+  .btn-sm{padding:5px 10px;font-size:12px;}
+
+  .toolbar{display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap;}
+  .toolbar input, .toolbar select{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-md);font-size:13px;}
+  .toolbar input[type=text]{flex:1;min-width:200px;}
+  .spacer{flex:1;}
+
+  .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);align-items:center;justify-content:center;z-index:50;}
+  .modal-backdrop.active{display:flex;}
+  .modal{background:var(--surface);border-radius:var(--radius-lg);padding:24px;width:420px;max-width:92vw;max-height:86vh;overflow-y:auto;}
+  .modal h3{margin-top:0;}
+  .modal label{display:block;font-size:12px;color:var(--text-secondary);margin:12px 0 4px;}
+  .modal input, .modal select, .modal textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);font-size:14px;}
+  .modal textarea{resize:vertical;min-height:70px;}
+  .modal-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-end;}
+  .checkbox-row{display:flex;align-items:center;gap:8px;margin-top:14px;}
+
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:12px 18px;border-radius:var(--radius-md);font-size:13px;opacity:0;transform:translateY(10px);transition:.25s;z-index:100;}
+  .toast.show{opacity:1;transform:translateY(0);}
+
+  .empty{text-align:center;padding:40px;color:var(--text-secondary);font-size:13px;}
+  .muted{color:var(--text-secondary);}
+  .row-actions{display:flex;gap:6px;}
+</style>
+</head>
+<body>
+
+<!-- ───────────── LOGIN ───────────── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="brand-logo" style="margin:0 auto 16px;">P</div>
+    <h1>PDD PRO Admin</h1>
+    <p>Басқару панеліне кіру</p>
+    <input type="text" id="login-user" placeholder="Логин" value="admin">
+    <input type="password" id="login-pass" placeholder="Құпия сөз" value="admin123">
+    <button onclick="login()">Кіру</button>
+    <div class="login-hint">Демо кіру: admin / admin123</div>
+  </div>
+</div>
+
+<!-- ───────────── APP SHELL ───────────── -->
+<div id="app">
+  <aside>
+    <div class="brand">
+      <div class="brand-logo">P</div>
+      <div class="brand-name">PDD PRO Admin</div>
+    </div>
+    <nav id="nav">
+      <a data-page="dashboard" class="active"><span class="icon">📊</span> Дашборд</a>
+      <a data-page="users"><span class="icon">👤</span> Пайдаланушылар</a>
+      <a data-page="categories"><span class="icon">📁</span> Санаттар</a>
+      <a data-page="questions"><span class="icon">❓</span> Сұрақтар</a>
+      <a data-page="requests"><span class="icon">💰</span> Балл сұраныстары</a>
+      <a data-page="achievements"><span class="icon">🏆</span> Жетістіктер</a>
+      <a data-page="settings"><span class="icon">⚙️</span> Баптаулар</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button onclick="logout()">Шығу</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <h2>Дашборд</h2>
+          <p>Жалпы көрініс</p>
+        </div>
+      </div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="card">
+        <h3>Соңғы балл сұраныстары</h3>
+        <table id="dash-requests-table"></table>
+      </div>
+      <div class="card">
+        <h3>Жаңа пайдаланушылар</h3>
+        <table id="dash-users-table"></table>
+      </div>
+    </section>
+
+    <!-- USERS -->
+    <section class="page" id="page-users">
+      <div class="page-header">
+        <div><h2>Пайдаланушылар</h2><p>Барлық тіркелген аккаунттар мен қонақтар</p></div>
+        <button class="btn btn-primary" onclick="openUserModal()">+ Пайдаланушы қосу</button>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="users-search" placeholder="Аты, email немесе телефон бойынша іздеу..." oninput="renderUsers()">
+        <select id="users-filter" onchange="renderUsers()">
+          <option value="all">Барлығы</option>
+          <option value="registered">Тіркелген</option>
+          <option value="guest">Қонақ</option>
+          <option value="banned">Бұғатталған</option>
+        </select>
+      </div>
+      <div class="card" style="padding:0;">
+        <table id="users-table"></table>
+      </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section class="page" id="page-categories">
+      <div class="page-header">
+        <div><h2>Санаттар</h2><p>Тест санаттары мен премиум баптаулар</p></div>
+        <button class="btn btn-primary" onclick="openCategoryModal()">+ Санат қосу</button>
+      </div>
+      <div class="card" style="padding:0;">
+        <table id="categories-table"></table>
+      </div>
+    </section>
+
+    <!-- QUESTIONS -->
+    <section class="page" id="page-questions">
+      <div class="page-header">
+        <div><h2>Сұрақтар</h2><p>Санат бойынша сұрақ банкін басқару</p></div>
+        <button class="btn btn-primary" onclick="openQuestionModal()">+ Сұрақ қосу</button>
+      </div>
+      <div class="toolbar">
+        <select id="questions-category-filter" onchange="renderQuestions()"></select>
+        <div class="spacer"></div>
+        <span class="muted" id="questions-count"></span>
+      </div>
+      <div class="card" style="padding:0;">
+        <table id="questions-table"></table>
+      </div>
+    </section>
+
+    <!-- POINT REQUESTS -->
+    <section class="page" id="page-requests">
+      <div class="page-header">
+        <div><h2>Балл сұраныстары</h2><p>WhatsApp арқылы келген төлем сұраныстарын растау</p></div>
+      </div>
+      <div class="toolbar">
+        <select id="requests-filter" onchange="renderRequests()">
+          <option value="pending">Күтілуде</option>
+          <option value="confirmed">Расталған</option>
+          <option value="cancelled">Бас тартылған</option>
+          <option value="all">Барлығы</option>
+        </select>
+      </div>
+      <div class="card" style="padding:0;">
+        <table id="requests-table"></table>
+      </div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section class="page" id="page-achievements">
+      <div class="page-header">
+        <div><h2>Жетістіктер</h2><p>Марапат сомаларын өңдеу</p></div>
+        <button class="btn btn-primary" onclick="openAchievementModal()">+ Жетістік қосу</button>
+      </div>
+      <div class="card" style="padding:0;">
+        <table id="achievements-table"></table>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <div class="page-header">
+        <div><h2>Баптаулар</h2><p>Жалпы қосымша параметрлері</p></div>
+      </div>
+      <div class="card">
+        <h3>WhatsApp</h3>
+        <label style="font-size:12px;color:var(--text-secondary);">Әкімші телефон нөмірі</label>
+        <input type="text" id="settings-whatsapp" style="width:280px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-top:6px;">
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="saveSettings()">Сақтау</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Балл бағасы</h3>
+        <label style="font-size:12px;color:var(--text-secondary);">₸ / 1 балл</label>
+        <input type="number" id="settings-price" style="width:160px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-top:6px;">
+      </div>
+      <div class="card">
+        <h3>Деректер</h3>
+        <p class="muted" style="font-size:13px;">Барлық демо деректерді бастапқы қалпына келтіру.</p>
+        <button class="btn btn-danger" onclick="resetAllData()">Демо деректерді қалпына келтіру</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ───────────── MODALS ───────────── -->
+<div class="modal-backdrop" id="user-modal">
+  <div class="modal">
+    <h3 id="user-modal-title">Пайдаланушы қосу</h3>
+    <input type="hidden" id="user-id">
+    <label>Аты</label><input type="text" id="user-name">
+    <label>Тегі</label><input type="text" id="user-surname">
+    <label>Email</label><input type="text" id="user-email">
+    <label>Телефон</label><input type="text" id="user-phone">
+    <label>Жол балы балансы</label><input type="number" id="user-points">
+    <label>Мәртебе</label>
+    <select id="user-status">
+      <option value="active">Белсенді</option>
+      <option value="banned">Бұғатталған</option>
+    </select>
+    <div class="checkbox-row"><input type="checkbox" id="user-guest"><label style="margin:0;">Қонақ аккаунт</label></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('user-modal')">Болдырмау</button>
+      <button class="btn btn-primary" onclick="saveUser()">Сақтау</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="category-modal">
+  <div class="modal">
+    <h3 id="category-modal-title">Санат қосу</h3>
+    <input type="hidden" id="category-id">
+    <label>Атауы (KK)</label><input type="text" id="category-name-kk">
+    <label>Атауы (RU)</label><input type="text" id="category-name-ru">
+    <label>Сұрақ саны</label><input type="number" id="category-question-count" value="40">
+    <div class="checkbox-row"><input type="checkbox" id="category-premium" onchange="document.getElementById('category-price-row').style.display=this.checked?'block':'none'"><label style="margin:0;">Премиум (ақылы)</label></div>
+    <div id="category-price-row" style="display:none;">
+      <label>Бағасы (Жол балы)</label><input type="number" id="category-price" value="500">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('category-modal')">Болдырмау</button>
+      <button class="btn btn-primary" onclick="saveCategory()">Сақтау</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="question-modal">
+  <div class="modal">
+    <h3 id="question-modal-title">Сұрақ қосу</h3>
+    <input type="hidden" id="question-id">
+    <label>Санат</label>
+    <select id="question-category"></select>
+    <label>Сұрақ мәтіні (KK)</label><textarea id="question-text-kk"></textarea>
+    <label>Сұрақ мәтіні (RU)</label><textarea id="question-text-ru"></textarea>
+    <label>Жауап А</label><input type="text" id="answer-0">
+    <label>Жауап Б</label><input type="text" id="answer-1">
+    <label>Жауап В</label><input type="text" id="answer-2">
+    <label>Жауап Г</label><input type="text" id="answer-3">
+    <label>Дұрыс жауап</label>
+    <select id="question-correct">
+      <option value="0">А</option><option value="1">Б</option><option value="2">В</option><option value="3">Г</option>
+    </select>
+    <label>Түсініктеме (KK)</label><textarea id="question-explanation"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('question-modal')">Болдырмау</button>
+      <button class="btn btn-primary" onclick="saveQuestion()">Сақтау</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="achievement-modal">
+  <div class="modal">
+    <h3 id="achievement-modal-title">Жетістік қосу</h3>
+    <input type="hidden" id="achievement-id">
+    <label>Атауы (KK)</label><input type="text" id="achievement-title-kk">
+    <label>Сипаттама (KK)</label><input type="text" id="achievement-desc-kk">
+    <label>Марапат (Жол балы)</label><input type="number" id="achievement-reward" value="50">
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('achievement-modal')">Болдырмау</button>
+      <button class="btn btn-primary" onclick="saveAchievement()">Сақтау</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   PDD PRO Admin Panel — localStorage mock backend
+   NOTE: This runs entirely client-side (browser localStorage).
+   It is NOT connected to the Flutter mobile app's on-device
+   SharedPreferences store — they are separate mock data stores.
+   To make this a real admin backend, replace the `db` module
+   below with real API calls to a shared server (see TODOs).
+   ============================================================ */
+
+const DB_KEY = 'pddpro_admin_db_v1';
+
+function seedData(){
+  return {
+    settings: { whatsapp: '77001234567', pricePerPoint: 5 },
+    users: [
+      {id:'USR-A1B2C3D4', name:'Айдос', surname:'Нұрланұлы', email:'aidos@example.com', phone:'+77011234567', pointsBalance:1250, isGuest:false, status:'active', createdAt:'2026-06-20'},
+      {id:'USR-B2C3D4E5', name:'Гүлнара', surname:'Серікова', email:'gulnara@example.com', phone:'+77021234567', pointsBalance:300, isGuest:false, status:'active', createdAt:'2026-06-25'},
+      {id:'guest-9f8e7d', name:'Қонақ', surname:'', email:null, phone:null, pointsBalance:150, isGuest:true, status:'active', createdAt:'2026-07-01'},
+      {id:'USR-C3D4E5F6', name:'Ерлан', surname:'Ахметов', email:'erlan@example.com', phone:'+77031234567', pointsBalance:50, isGuest:false, status:'banned', createdAt:'2026-06-10'},
+    ],
+    categories: [
+      {id:'cat_basics', nameKk:'Негізгі ережелер', nameRu:'Основные правила', questionCount:40, isPremium:false, pricePoints:0},
+      {id:'cat_signs', nameKk:'Жол белгілері', nameRu:'Дорожные знаки', questionCount:40, isPremium:false, pricePoints:0},
+      {id:'cat_markings', nameKk:'Жол разметкасы', nameRu:'Разметка', questionCount:40, isPremium:true, pricePoints:500},
+      {id:'cat_safety', nameKk:'Қауіпсіздік', nameRu:'Безопасность', questionCount:40, isPremium:true, pricePoints:800},
+      {id:'cat_exam_sim', nameKk:'Емтихан симуляциясы', nameRu:'Симуляция экзамена', questionCount:40, isPremium:true, pricePoints:1500},
+    ],
+    questions: [
+      {id:'q1', categoryId:'cat_basics', textKk:'Жаяу жүргіншілер өткелінде жүргізуші не істеуі керек?', textRu:'Что должен делать водитель на пешеходном переходе?', answers:['Тоқтау','Жылдамдықты арттыру','Дабыл беру','Ештеңе істемеу'], correctIndex:0, explanationKk:'Жаяу жүргіншіге жол беру міндетті.'},
+      {id:'q2', categoryId:'cat_signs', textKk:'"Кіруге тыйым салынған" белгісі нені білдіреді?', textRu:'Что означает знак "Въезд запрещён"?', answers:['Кіруге болады','Кіруге тыйым салынған','Тек жаяу жүргіншілерге','Тек велосипедшілерге'], correctIndex:1, explanationKk:'Барлық көлік құралдарына кіруге тыйым салынады.'},
+    ],
+    requests: [
+      {id:'req1', userId:'USR-A1B2C3D4', userName:'Айдос Нұрланұлы', points:1500, price:6500, status:'pending', createdAt:'2026-07-09 14:20'},
+      {id:'req2', userId:'USR-B2C3D4E5', userName:'Гүлнара Серікова', points:500, price:2500, status:'confirmed', createdAt:'2026-07-08 10:05'},
+      {id:'req3', userId:'guest-9f8e7d', userName:'Қонақ', points:300, price:1500, status:'cancelled', createdAt:'2026-07-07 19:40'},
+    ],
+    achievements: [
+      {id:'ach_first', titleKk:'Алғашқы қадам', descKk:'1 тест тапсыру', reward:50},
+      {id:'ach_flawless', titleKk:'Қатесіз', descKk:'Демо тесттегі 0 қате', reward:100},
+      {id:'ach_streak7', titleKk:'Жүйелі', descKk:'7 күн қатарынан', reward:200},
+      {id:'ach_master', titleKk:'Санат шебері', descKk:'Бір санатта 100%', reward:300},
+      {id:'ach_exam5', titleKk:'Емтиханға дайын', descKk:'5 емтихан режимін өту', reward:500},
+    ],
+  };
+}
+
+const db = {
+  load(){
+    let raw = localStorage.getItem(DB_KEY);
+    if(!raw){
+      const seed = seedData();
+      localStorage.setItem(DB_KEY, JSON.stringify(seed));
+      return seed;
+    }
+    return JSON.parse(raw);
+  },
+  save(data){ localStorage.setItem(DB_KEY, JSON.stringify(data)); },
+};
+
+let state = db.load();
+
+function persist(){ db.save(state); }
+
+function uid(prefix){ return prefix + '-' + Math.random().toString(36).substring(2,10); }
+
+// ── Auth (demo only — not secure, client-side check) ──────────────
+function login(){
+  const u = document.getElementById('login-user').value;
+  const p = document.getElementById('login-pass').value;
+  if(u === 'admin' && p === 'admin123'){
+    sessionStorage.setItem('pddpro_admin_authed', '1');
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').classList.add('active');
+    renderAll();
+  } else {
+    toast('Логин немесе құпия сөз қате');
+  }
+}
+function logout(){
+  sessionStorage.removeItem('pddpro_admin_authed');
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('login-screen').style.display = 'flex';
+}
+if(sessionStorage.getItem('pddpro_admin_authed') === '1'){
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').classList.add('active');
+}
+
+// ── Navigation ──────────────────────────────────────────────────
+document.getElementById('nav').addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-page]');
+  if(!a) return;
+  document.querySelectorAll('#nav a').forEach(el => el.classList.remove('active'));
+  a.classList.add('active');
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + a.dataset.page).classList.add('active');
+  renderAll();
+});
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+function openModal(id){ document.getElementById(id).classList.add('active'); }
+
+// ── Render: Dashboard ───────────────────────────────────────────
+function renderDashboard(){
+  const totalUsers = state.users.length;
+  const registeredUsers = state.users.filter(u => !u.isGuest).length;
+  const pendingRequests = state.requests.filter(r => r.status === 'pending').length;
+  const totalPointsIssued = state.users.reduce((s,u) => s + u.pointsBalance, 0);
+
+  document.getElementById('kpi-grid').innerHTML = `
+    ${kpi('Барлық пайдаланушылар', totalUsers)}
+    ${kpi('Тіркелгендер', registeredUsers)}
+    ${kpi('Күтілудегі сұраныстар', pendingRequests)}
+    ${kpi('Айналымдағы балл', totalPointsIssued.toLocaleString())}
+  `;
+
+  const reqRows = state.requests.slice(0,5).map(r => `
+    <tr><td>${r.userName}</td><td>${r.points} балл</td><td>${r.price} ₸</td><td>${statusBadge(r.status)}</td><td>${r.createdAt}</td></tr>
+  `).join('') || `<tr><td class="empty" colspan="5">Деректер жоқ</td></tr>`;
+  document.getElementById('dash-requests-table').innerHTML = `
+    <tr><th>Пайдаланушы</th><th>Балл</th><th>Баға</th><th>Мәртебе</th><th>Уақыт</th></tr>${reqRows}`;
+
+  const userRows = [...state.users].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,5).map(u => `
+    <tr><td>${u.name} ${u.surname||''}</td><td>${u.email||u.phone||'—'}</td><td>${u.isGuest?'<span class="badge gray">Қонақ</span>':'<span class="badge green">Тіркелген</span>'}</td><td>${u.createdAt}</td></tr>
+  `).join('') || `<tr><td class="empty" colspan="4">Деректер жоқ</td></tr>`;
+  document.getElementById('dash-users-table').innerHTML = `
+    <tr><th>Аты</th><th>Байланыс</th><th>Түрі</th><th>Тіркелген күні</th></tr>${userRows}`;
+}
+function kpi(label, value){
+  return `<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div></div>`;
+}
+function statusBadge(status){
+  const map = {pending:['amber','Күтілуде'], confirmed:['green','Расталды'], cancelled:['red','Бас тартылды'], active:['green','Белсенді'], banned:['red','Бұғатталған']};
+  const [cls,label] = map[status] || ['gray', status];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+// ── Render: Users ───────────────────────────────────────────────
+function renderUsers(){
+  const search = (document.getElementById('users-search').value || '').toLowerCase();
+  const filter = document.getElementById('users-filter').value;
+  let list = state.users.filter(u => {
+    const matchesSearch = !search || (u.name+' '+(u.surname||'')+' '+(u.email||'')+' '+(u.phone||'')).toLowerCase().includes(search);
+    let matchesFilter = true;
+    if(filter === 'registered') matchesFilter = !u.isGuest;
+    if(filter === 'guest') matchesFilter = u.isGuest;
+    if(filter === 'banned') matchesFilter = u.status === 'banned';
+    return matchesSearch && matchesFilter;
+  });
+
+  const rows = list.map(u => `
+    <tr>
+      <td><b>${u.name} ${u.surname||''}</b><br><span class="muted">${u.id}</span></td>
+      <td>${u.email||'—'}<br><span class="muted">${u.phone||''}</span></td>
+      <td>🪙 ${u.pointsBalance}</td>
+      <td>${u.isGuest ? '<span class="badge gray">Қонақ</span>' : '<span class="badge green">Тіркелген</span>'}</td>
+      <td>${statusBadge(u.status)}</td>
+      <td>${u.createdAt}</td>
+      <td class="row-actions">
+        <button class="btn btn-outline btn-sm" onclick="openUserModal('${u.id}')">Өңдеу</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">Жою</button>
+      </td>
+    </tr>
+  `).join('') || `<tr><td class="empty" colspan="7">Пайдаланушылар табылмады</td></tr>`;
+
+  document.getElementById('users-table').innerHTML = `
+    <tr><th>Аты</th><th>Байланыс</th><th>Баланс</th><th>Түрі</th><th>Мәртебе</th><th>Тіркелген</th><th>Әрекет</th></tr>${rows}`;
+}
+
+function openUserModal(id){
+  document.getElementById('user-id').value = id || '';
+  if(id){
+    const u = state.users.find(x => x.id === id);
+    document.getElementById('user-modal-title').textContent = 'Пайдаланушыны өңдеу';
+    document.getElementById('user-name').value = u.name;
+    document.getElementById('user-surname').value = u.surname || '';
+    document.getElementById('user-email').value = u.email || '';
+    document.getElementById('user-phone').value = u.phone || '';
+    document.getElementById('user-points').value = u.pointsBalance;
+    document.getElementById('user-status').value = u.status;
+    document.getElementById('user-guest').checked = u.isGuest;
+  } else {
+    document.getElementById('user-modal-title').textContent = 'Пайдаланушы қосу';
+    ['user-name','user-surname','user-email','user-phone'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('user-points').value = 0;
+    document.getElementById('user-status').value = 'active';
+    document.getElementById('user-guest').checked = false;
+  }
+  openModal('user-modal');
+}
+function saveUser(){
+  const id = document.getElementById('user-id').value;
+  const payload = {
+    name: document.getElementById('user-name').value.trim(),
+    surname: document.getElementById('user-surname').value.trim(),
+    email: document.getElementById('user-email').value.trim() || null,
+    phone: document.getElementById('user-phone').value.trim() || null,
+    pointsBalance: parseInt(document.getElementById('user-points').value) || 0,
+    status: document.getElementById('user-status').value,
+    isGuest: document.getElementById('user-guest').checked,
+  };
+  if(!payload.name){ toast('Атын енгізіңіз'); return; }
+  if(id){
+    const u = state.users.find(x => x.id === id);
+    Object.assign(u, payload);
+  } else {
+    state.users.push({ id: uid(payload.isGuest?'guest':'USR'), createdAt: new Date().toISOString().slice(0,10), ...payload });
+  }
+  persist();
+  closeModal('user-modal');
+  renderUsers();
+  toast('Сақталды');
+}
+function deleteUser(id){
+  if(!confirm('Пайдаланушыны жоюды растайсыз ба?')) return;
+  state.users = state.users.filter(u => u.id !== id);
+  persist();
+  renderUsers();
+  toast('Жойылды');
+}
+
+// ── Render: Categories ──────────────────────────────────────────
+function renderCategories(){
+  const rows = state.categories.map(c => `
+    <tr>
+      <td><b>${c.nameKk}</b><br><span class="muted">${c.nameRu}</span></td>
+      <td>${c.questionCount}</td>
+      <td>${c.isPremium ? '<span class="badge amber">Премиум</span>' : '<span class="badge gray">Тегін</span>'}</td>
+      <td>${c.isPremium ? c.pricePoints + ' балл' : '—'}</td>
+      <td class="row-actions">
+        <button class="btn btn-outline btn-sm" onclick="openCategoryModal('${c.id}')">Өңдеу</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCategory('${c.id}')">Жою</button>
+      </td>
+    </tr>
+  `).join('') || `<tr><td class="empty" colspan="5">Санаттар жоқ</td></tr>`;
+  document.getElementById('categories-table').innerHTML = `
+    <tr><th>Атауы</th><th>Сұрақ саны</th><th>Түрі</th><th>Бағасы</th><th>Әрекет</th></tr>${rows}`;
+}
+function openCategoryModal(id){
+  document.getElementById('category-id').value = id || '';
+  if(id){
+    const c = state.categories.find(x => x.id === id);
+    document.getElementById('category-modal-title').textContent = 'Санатты өңдеу';
+    document.getElementById('category-name-kk').value = c.nameKk;
+    document.getElementById('category-name-ru').value = c.nameRu;
+    document.getElementById('category-question-count').value = c.questionCount;
+    document.getElementById('category-premium').checked = c.isPremium;
+    document.getElementById('category-price-row').style.display = c.isPremium ? 'block' : 'none';
+    document.getElementById('category-price').value = c.pricePoints;
+  } else {
+    document.getElementById('category-modal-title').textContent = 'Санат қосу';
+    document.getElementById('category-name-kk').value = '';
+    document.getElementById('category-name-ru').value = '';
+    document.getElementById('category-question-count').value = 40;
+    document.getElementById('category-premium').checked = false;
+    document.getElementById('category-price-row').style.display = 'none';
+    document.getElementById('category-price').value = 500;
+  }
+  openModal('category-modal');
+}
+function saveCategory(){
+  const id = document.getElementById('category-id').value;
+  const payload = {
+    nameKk: document.getElementById('category-name-kk').value.trim(),
+    nameRu: document.getElementById('category-name-ru').value.trim(),
+    questionCount: parseInt(document.getElementById('category-question-count').value) || 0,
+    isPremium: document.getElementById('category-premium').checked,
+    pricePoints: parseInt(document.getElementById('category-price').value) || 0,
+  };
+  if(!payload.nameKk){ toast('Атауын енгізіңіз'); return; }
+  if(id){
+    Object.assign(state.categories.find(c => c.id === id), payload);
+  } else {
+    state.categories.push({ id: uid('cat'), ...payload });
+  }
+  persist();
+  closeModal('category-modal');
+  renderCategories();
+  populateCategorySelects();
+  toast('Сақталды');
+}
+function deleteCategory(id){
+  if(!confirm('Санатты жоюды растайсыз ба? Байланысты сұрақтар да жойылады.')) return;
+  state.categories = state.categories.filter(c => c.id !== id);
+  state.questions = state.questions.filter(q => q.categoryId !== id);
+  persist();
+  renderCategories();
+  populateCategorySelects();
+  renderQuestions();
+  toast('Жойылды');
+}
+
+// ── Render: Questions ───────────────────────────────────────────
+function populateCategorySelects(){
+  const opts = state.categories.map(c => `<option value="${c.id}">${c.nameKk}</option>`).join('');
+  document.getElementById('question-category').innerHTML = opts;
+  document.getElementById('questions-category-filter').innerHTML = `<option value="all">Барлық санаттар</option>${opts}`;
+}
+function renderQuestions(){
+  const filter = document.getElementById('questions-category-filter').value || 'all';
+  const list = state.questions.filter(q => filter === 'all' || q.categoryId === filter);
+  document.getElementById('questions-count').textContent = `${list.length} сұрақ`;
+
+  const rows = list.map(q => {
+    const cat = state.categories.find(c => c.id === q.categoryId);
+    return `
+    <tr>
+      <td style="max-width:340px;">${q.textKk}</td>
+      <td>${cat ? cat.nameKk : '—'}</td>
+      <td>${q.answers[q.correctIndex]}</td>
+      <td class="row-actions">
+        <button class="btn btn-outline btn-sm" onclick="openQuestionModal('${q.id}')">Өңдеу</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}')">Жою</button>
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td class="empty" colspan="4">Сұрақтар жоқ</td></tr>`;
+
+  document.getElementById('questions-table').innerHTML = `
+    <tr><th>Сұрақ</th><th>Санат</th><th>Дұрыс жауап</th><th>Әрекет</th></tr>${rows}`;
+}
+function openQuestionModal(id){
+  document.getElementById('question-id').value = id || '';
+  if(id){
+    const q = state.questions.find(x => x.id === id);
+    document.getElementById('question-modal-title').textContent = 'Сұрақты өңдеу';
+    document.getElementById('question-category').value = q.categoryId;
+    document.getElementById('question-text-kk').value = q.textKk;
+    document.getElementById('question-text-ru').value = q.textRu || '';
+    q.answers.forEach((a,i) => document.getElementById('answer-'+i).value = a);
+    document.getElementById('question-correct').value = q.correctIndex;
+    document.getElementById('question-explanation').value = q.explanationKk || '';
+  } else {
+    document.getElementById('question-modal-title').textContent = 'Сұрақ қосу';
+    document.getElementById('question-text-kk').value = '';
+    document.getElementById('question-text-ru').value = '';
+    [0,1,2,3].forEach(i => document.getElementById('answer-'+i).value = '');
+    document.getElementById('question-correct').value = 0;
+    document.getElementById('question-explanation').value = '';
+  }
+  openModal('question-modal');
+}
+function saveQuestion(){
+  const id = document.getElementById('question-id').value;
+  const payload = {
+    categoryId: document.getElementById('question-category').value,
+    textKk: document.getElementById('question-text-kk').value.trim(),
+    textRu: document.getElementById('question-text-ru').value.trim(),
+    answers: [0,1,2,3].map(i => document.getElementById('answer-'+i).value.trim()),
+    correctIndex: parseInt(document.getElementById('question-correct').value),
+    explanationKk: document.getElementById('question-explanation').value.trim(),
+  };
+  if(!payload.textKk || payload.answers.some(a => !a)){ toast('Барлық өрістерді толтырыңыз'); return; }
+  if(id){
+    Object.assign(state.questions.find(q => q.id === id), payload);
+  } else {
+    state.questions.push({ id: uid('q'), ...payload });
+  }
+  persist();
+  closeModal('question-modal');
+  renderQuestions();
+  toast('Сақталды');
+}
+function deleteQuestion(id){
+  if(!confirm('Сұрақты жоюды растайсыз ба?')) return;
+  state.questions = state.questions.filter(q => q.id !== id);
+  persist();
+  renderQuestions();
+  toast('Жойылды');
+}
+
+// ── Render: Point Requests ──────────────────────────────────────
+function renderRequests(){
+  const filter = document.getElementById('requests-filter').value;
+  const list = state.requests.filter(r => filter === 'all' || r.status === filter);
+  const rows = list.map(r => `
+    <tr>
+      <td>${r.userName}<br><span class="muted">${r.userId}</span></td>
+      <td>${r.points} балл</td>
+      <td>${r.price} ₸</td>
+      <td>${statusBadge(r.status)}</td>
+      <td>${r.createdAt}</td>
+      <td class="row-actions">
+        ${r.status === 'pending' ? `
+          <button class="btn btn-primary btn-sm" onclick="confirmRequest('${r.id}')">Растау</button>
+          <button class="btn btn-danger btn-sm" onclick="cancelRequest('${r.id}')">Бас тарту</button>
+        ` : '<span class="muted">—</span>'}
+      </td>
+    </tr>
+  `).join('') || `<tr><td class="empty" colspan="6">Сұраныстар жоқ</td></tr>`;
+  document.getElementById('requests-table').innerHTML = `
+    <tr><th>Пайдаланушы</th><th>Балл</th><th>Баға</th><th>Мәртебе</th><th>Уақыт</th><th>Әрекет</th></tr>${rows}`;
+}
+function confirmRequest(id){
+  const r = state.requests.find(x => x.id === id);
+  r.status = 'confirmed';
+  const u = state.users.find(x => x.id === r.userId);
+  if(u) u.pointsBalance += r.points;
+  persist();
+  renderRequests();
+  renderUsers();
+  toast(`Расталды: ${r.userName} +${r.points} балл`);
+}
+function cancelRequest(id){
+  const r = state.requests.find(x => x.id === id);
+  r.status = 'cancelled';
+  persist();
+  renderRequests();
+  toast('Сұраныс бас тартылды');
+}
+
+// ── Render: Achievements ─────────────────────────────────────────
+function renderAchievements(){
+  const rows = state.achievements.map(a => `
+    <tr>
+      <td><b>${a.titleKk}</b></td>
+      <td>${a.descKk}</td>
+      <td>${a.reward} балл</td>
+      <td class="row-actions">
+        <button class="btn btn-outline btn-sm" onclick="openAchievementModal('${a.id}')">Өңдеу</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteAchievement('${a.id}')">Жою</button>
+      </td>
+    </tr>
+  `).join('') || `<tr><td class="empty" colspan="4">Жетістіктер жоқ</td></tr>`;
+  document.getElementById('achievements-table').innerHTML = `
+    <tr><th>Атауы</th><th>Сипаттама</th><th>Марапат</th><th>Әрекет</th></tr>${rows}`;
+}
+function openAchievementModal(id){
+  document.getElementById('achievement-id').value = id || '';
+  if(id){
+    const a = state.achievements.find(x => x.id === id);
+    document.getElementById('achievement-modal-title').textContent = 'Жетістікті өңдеу';
+    document.getElementById('achievement-title-kk').value = a.titleKk;
+    document.getElementById('achievement-desc-kk').value = a.descKk;
+    document.getElementById('achievement-reward').value = a.reward;
+  } else {
+    document.getElementById('achievement-modal-title').textContent = 'Жетістік қосу';
+    document.getElementById('achievement-title-kk').value = '';
+    document.getElementById('achievement-desc-kk').value = '';
+    document.getElementById('achievement-reward').value = 50;
+  }
+  openModal('achievement-modal');
+}
+function saveAchievement(){
+  const id = document.getElementById('achievement-id').value;
+  const payload = {
+    titleKk: document.getElementById('achievement-title-kk').value.trim(),
+    descKk: document.getElementById('achievement-desc-kk').value.trim(),
+    reward: parseInt(document.getElementById('achievement-reward').value) || 0,
+  };
+  if(!payload.titleKk){ toast('Атауын енгізіңіз'); return; }
+  if(id){
+    Object.assign(state.achievements.find(a => a.id === id), payload);
+  } else {
+    state.achievements.push({ id: uid('ach'), ...payload });
+  }
+  persist();
+  closeModal('achievement-modal');
+  renderAchievements();
+  toast('Сақталды');
+}
+function deleteAchievement(id){
+  if(!confirm('Жетістікті жоюды растайсыз ба?')) return;
+  state.achievements = state.achievements.filter(a => a.id !== id);
+  persist();
+  renderAchievements();
+  toast('Жойылды');
+}
+
+// ── Settings ──────────────────────────────────────────────────────
+function renderSettings(){
+  document.getElementById('settings-whatsapp').value = state.settings.whatsapp;
+  document.getElementById('settings-price').value = state.settings.pricePerPoint;
+}
+function saveSettings(){
+  state.settings.whatsapp = document.getElementById('settings-whatsapp').value.trim();
+  state.settings.pricePerPoint = parseFloat(document.getElementById('settings-price').value) || 5;
+  persist();
+  toast('Баптаулар сақталды');
+}
+function resetAllData(){
+  if(!confirm('Барлық демо деректер бастапқы қалпына оралады. Жалғастыру керек пе?')) return;
+  state = seedData();
+  persist();
+  renderAll();
+  toast('Деректер қалпына келтірілді');
+}
+
+// ── Render all ──────────────────────────────────────────────────
+function renderAll(){
+  populateCategorySelects();
+  renderDashboard();
+  renderUsers();
+  renderCategories();
+  renderQuestions();
+  renderRequests();
+  renderAchievements();
+  renderSettings();
+}
+
+if(sessionStorage.getItem('pddpro_admin_authed') === '1'){
+  renderAll();
+}
+</script>
+</body>
+</html>

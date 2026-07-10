@@ -1,0 +1,43 @@
+{
+  "@@locale": "kk",
+  "appName": "PDD PRO",
+  "pointsCurrency": "Жол балы",
+
+  "commonOk": "Жарайды",
+  "commonCancel": "Болдырмау",
+  "commonRetry": "Қайталау",
+  "commonLoading": "Жүктелуде",
+  "errorGeneric": "Бір қате пайда болды",
+  "errorNoInternet": "Интернет байланысы жоқ",
+  "errorAuthFailed": "Қате email/телефон немесе пароль",
+  "errorInsufficientPoints": "Жеткіліксіз балл",
+
+  "onboardingSkip": "Өткізу",
+  "onboardingNext": "Келесі",
+  "onboardingStart": "Бастау",
+
+  "guestWelcomeTitle": "Қош келдіңіз!",
+  "guestWelcomeSubtitle": "Тіл мен теманы таңдаңыз",
+  "continueAsGuest": "Қонақ ретінде жалғастыру",
+
+  "loginTitle": "Кіру",
+  "registerTitle": "Тіркелу",
+  "forgotPasswordTitle": "Парольді ұмыттыңыз ба?",
+
+  "demoMode": "Демо режим",
+  "examMode": "Емтихан режимі",
+
+  "buyViaWhatsapp": "WhatsApp арқылы төлеу",
+  "passwordWeak": "Әлсіз пароль",
+  "passwordMedium": "Орташа пароль",
+  "passwordStrong": "Жақсы пароль",
+  "phoneInvalid": "Телефон нөмірі дұрыс емес",
+  "emailInvalid": "Email дұрыс емес",
+  "nameInvalid": "Аты-жөні дұрыс емес",
+  "passwordMismatch": "Парольдер сәйкес келмейді",
+
+  "navHome": "Басты",
+  "navTests": "Тесттер",
+  "navStatistics": "Статистика",
+  "navProfile": "Профиль"
+}

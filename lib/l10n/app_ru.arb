@@ -1,0 +1,43 @@
+{
+  "@@locale": "ru",
+  "appName": "PDD PRO",
+  "pointsCurrency": "Жол балы",
+
+  "commonOk": "Хорошо",
+  "commonCancel": "Отмена",
+  "commonRetry": "Повторить",
+  "commonLoading": "Загрузка",
+  "errorGeneric": "Произошла ошибка",
+  "errorNoInternet": "Нет интернет-соединения",
+  "errorAuthFailed": "Неверный email/телефон или пароль",
+  "errorInsufficientPoints": "Недостаточно баллов",
+
+  "onboardingSkip": "Пропустить",
+  "onboardingNext": "Далее",
+  "onboardingStart": "Начать",
+
+  "guestWelcomeTitle": "Добро пожаловать!",
+  "guestWelcomeSubtitle": "Выберите язык и тему",
+  "continueAsGuest": "Продолжить как гость",
+
+  "loginTitle": "Вход",
+  "registerTitle": "Регистрация",
+  "forgotPasswordTitle": "Забыли пароль?",
+
+  "demoMode": "Демо режим",
+  "examMode": "Режим экзамена",
+
+  "buyViaWhatsapp": "Оплата через WhatsApp",
+  "passwordWeak": "Слабый пароль",
+  "passwordMedium": "Средний пароль",
+  "passwordStrong": "Надёжный пароль",
+  "phoneInvalid": "Неверный номер телефона",
+  "emailInvalid": "Неверный Email",
+  "nameInvalid": "Неверное имя",
+  "passwordMismatch": "Пароли не совпадают",
+
+  "navHome": "Главная",
+  "navTests": "Тесты",
+  "navStatistics": "Статистика",
+  "navProfile": "Профиль"
+}
