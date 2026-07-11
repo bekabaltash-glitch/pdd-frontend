@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/network/network_providers.dart';
-import '../../data/repositories/api_points_repository.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../data/datasources/points_local_datasource.dart';
+import '../../data/repositories/points_repository_impl.dart';
 import '../../domain/entities/point_transaction_entity.dart';
 import '../../domain/repositories/points_repository.dart';
 
-/// Real backend build — points balance/history/spend now come from the
-/// FastAPI server (see backend v1.1's /points/* routes). Earning happens
-/// server-side only (exam submit, achievement unlock), so
-/// PointsBalanceNotifier.earn() is intentionally unavailable here; call
-/// refresh() after any action that might have changed the balance server-side.
+final pointsLocalDatasourceProvider = Provider((ref) {
+  return PointsLocalDatasource(ref.watch(authLocalDatasourceProvider));
+});
+
 final pointsRepositoryProvider = Provider<PointsRepository>((ref) {
-  return ApiPointsRepository(ref.watch(apiClientProvider));
+  return PointsRepositoryImpl(ref.watch(pointsLocalDatasourceProvider));
 });
 
 final pointsBalanceProvider =

@@ -2,7 +2,6 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/constants/storage_keys.dart';
-import '../../../../core/network/token_storage.dart';
 
 enum SplashStatus { loading, offline, ready }
 
@@ -32,8 +31,9 @@ Future<String> _resolveDestination() async {
   final onboardingDone = prefs.getBool(StorageKeys.onboardingCompleted) ?? false;
   if (!onboardingDone) return '/onboarding';
 
-  final token = await TokenStorage().read();
-  if (token == null) return '/phone-login';
+  final isGuest = prefs.getBool(StorageKeys.isGuest) ?? false;
+  final hasUser = prefs.getString(StorageKeys.currentUser) != null;
+  if (!hasUser && !isGuest) return '/login';
 
   return '/home';
 }

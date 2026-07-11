@@ -6,15 +6,13 @@ class OnboardingSlide extends StatelessWidget {
   final OnboardingPageEntity page;
   final bool isKazakh;
 
-  const OnboardingSlide(
-      {super.key, required this.page, required this.isKazakh});
+  const OnboardingSlide({super.key, required this.page, required this.isKazakh});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding:
-          const EdgeInsets.symmetric(horizontal: AppSpacing.screenHorizontal),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenHorizontal),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -24,7 +22,7 @@ class OnboardingSlide extends StatelessWidget {
             width: 240,
             height: 240,
             decoration: BoxDecoration(
-              color: scheme.primary.withValues(alpha: 0.08),
+              color: scheme.primary.withOpacity(0.08),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_points_chip.dart';
-import '../../../auth/presentation/providers/phone_auth_provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../points/presentation/providers/points_provider.dart';
 import '../providers/home_provider.dart';
 import '../widgets/home_continue_card.dart';
@@ -17,7 +17,7 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(currentUserProvider).valueOrNull;
+    final user = ref.watch(authProvider).valueOrNull;
     final balance = ref.watch(pointsBalanceProvider).valueOrNull ?? 0;
     final homeData = ref.watch(homeDataProvider);
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../achievements/presentation/providers/achievements_provider.dart';
+import '../../../points/presentation/providers/points_provider.dart';
 import '../../domain/entities/question_entity.dart';
 import '../../domain/entities/test_result_entity.dart';
 import '../../domain/entities/test_session_entity.dart';
@@ -140,13 +141,23 @@ class TestSessionNotifier extends FamilyAsyncNotifier<TestSessionUiState,
       }
     }
 
-    // NOTE: this is the local/mock demo-mode test engine (category-based
-    // practice, Section TEST_002). Points are no longer faked here since
-    // the real backend (see /exam-api) is the single source of truth for
-    // the points economy — awarding client-side here would double-count
-    // against the server ledger. Demo mode is scoring-only, no points.
+    // Points economy (mock/local build) — first test of the day earns
+    // a small bonus, matching Section 11.2 of the product spec.
     int pointsEarned = 0;
     final repo = ref.read(testRepositoryProvider);
+    final history = await repo.getHistory();
+    final isFirstToday = !history.any((r) =>
+        r.completedAt.day == DateTime.now().day &&
+        r.completedAt.month == DateTime.now().month &&
+        r.completedAt.year == DateTime.now().year);
+    if (isFirstToday) {
+      pointsEarned += 10;
+      await ref.read(pointsBalanceProvider.notifier).earn(
+            amount: 10,
+            descriptionKk: 'Күндізгі алғашқы тест',
+            descriptionRu: 'Первый тест дня',
+          );
+    }
 
     final result = TestResultEntity(
       sessionId: session.sessionId,

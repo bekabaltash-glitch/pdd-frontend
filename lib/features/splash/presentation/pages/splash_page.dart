@@ -23,10 +23,10 @@ class SplashPage extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: splash.when(
-          loading: () => const Stack(
+          loading: () => Stack(
             children: [
-              Center(child: SplashLogoAnimation()),
-              Positioned(
+              const Center(child: SplashLogoAnimation()),
+              const Positioned(
                 bottom: 48,
                 left: 0,
                 right: 0,

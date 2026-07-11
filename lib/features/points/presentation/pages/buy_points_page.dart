@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/price_calculator.dart';
 import '../../../../core/utils/whatsapp_launcher.dart';
-import '../../../auth/presentation/providers/phone_auth_provider.dart';
+import '../../../../shared/widgets/register_required_guard.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/entities/point_package_entity.dart';
 import '../providers/points_provider.dart';
 import '../widgets/balance_header.dart';
@@ -25,6 +26,17 @@ class _BuyPointsPageState extends ConsumerState<BuyPointsPage> {
   bool _isSubmitting = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final user = ref.read(authProvider).valueOrNull;
+      if (user != null && user.isGuest) {
+        showRegisterRequiredGuard(context);
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _customController.dispose();
     super.dispose();
@@ -33,7 +45,7 @@ class _BuyPointsPageState extends ConsumerState<BuyPointsPage> {
   bool get _canSubmit => _selectedPackageId != null || (_customAmount ?? 0) >= 100;
 
   Future<void> _submit() async {
-    final user = ref.read(currentUserProvider).valueOrNull;
+    final user = ref.read(authProvider).valueOrNull;
     if (user == null) return;
     setState(() => _isSubmitting = true);
 
@@ -51,15 +63,9 @@ class _BuyPointsPageState extends ConsumerState<BuyPointsPage> {
       price = PriceCalculator.calculatePrice(points);
     }
 
-    // Register the request server-side (admin panel confirms it there).
-    await ref.read(pointsRepositoryProvider).createPendingRequest(
-          points: points,
-          priceTenge: price,
-        );
-
     await WhatsappLauncher.sendPointsRequest(
       userId: user.id,
-      userName: user.fullName.isEmpty ? user.name : user.fullName,
+      userName: user.fullName,
       currentBalance: ref.read(pointsBalanceProvider).valueOrNull ?? 0,
       requestedPoints: points,
       priceTenge: price,

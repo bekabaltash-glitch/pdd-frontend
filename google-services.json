@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1015854468662",
+    "project_id": "pdd-pro-kz",
+    "storage_bucket": "pdd-pro-kz.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1015854468662:android:d6ba82b53b55fcbc391297",
+        "android_client_info": {
+          "package_name": "pdd.pro.kz"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCcktQ0vGPrlvIP92DPdGsludM-tmwPf0E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

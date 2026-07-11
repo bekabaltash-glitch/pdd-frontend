@@ -45,6 +45,11 @@ class SettingsPage extends StatelessWidget {
               label: 'Тема',
               onTap: () => context.push('/settings/theme'),
             ),
+            SettingsTile(
+              icon: Icons.lock_outline_rounded,
+              label: 'Парольді өзгерту',
+              onTap: () => context.push('/settings/password'),
+            ),
             const SettingsTile(
               icon: Icons.notifications_outlined,
               label: 'Push хабарламалар',

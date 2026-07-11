@@ -1,32 +1,25 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/storage_keys.dart';
-import '../network/token_storage.dart';
 import 'app_routes.dart';
 
-/// Routes that require a logged-in (token-bearing) account.
+/// Routes that require a real (non-guest) account.
 const protectedRoutes = <String>{
   AppRoutes.editProfile,
   AppRoutes.changePassword,
   AppRoutes.buyPoints,
   AppRoutes.pointHistory,
-  AppRoutes.examApi,
-  AppRoutes.achievements,
 };
 
 class AuthGate {
-  static final _tokenStorage = TokenStorage();
-
   static Future<String?> decide(String location) async {
     final prefs = await SharedPreferences.getInstance();
     final onboardingDone = prefs.getBool(StorageKeys.onboardingCompleted) ?? false;
-    final token = await _tokenStorage.read();
-    final isLoggedIn = token != null;
+    final isGuest = prefs.getBool(StorageKeys.isGuest) ?? false;
+    final hasUser = prefs.getString(StorageKeys.currentUser) != null;
 
     final isAuthFlow = location == AppRoutes.onboarding ||
         location == AppRoutes.login ||
         location == AppRoutes.register ||
-        location == AppRoutes.phoneLogin ||
-        location == AppRoutes.phoneRegister ||
         location == AppRoutes.forgotPassword ||
         location == AppRoutes.guestSetup ||
         location == AppRoutes.splash;
@@ -39,12 +32,14 @@ class AuthGate {
       return AppRoutes.onboarding;
     }
 
-    if (onboardingDone && !isLoggedIn && !isAuthFlow) {
-      return AppRoutes.phoneLogin;
+    if (onboardingDone && !hasUser && !isGuest && !isAuthFlow) {
+      return AppRoutes.login;
     }
 
-    if (protectedRoutes.contains(location) && !isLoggedIn) {
-      return AppRoutes.phoneLogin;
+    if (protectedRoutes.contains(location) && isGuest) {
+      // UI layer shows "Тіркелу керек" dialog instead of a hard redirect;
+      // router still allows navigation, the page itself checks guest state.
+      return null;
     }
 
     return null;

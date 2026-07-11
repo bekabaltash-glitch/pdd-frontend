@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../../features/achievements/presentation/pages/achievements_page.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/guest_setup_page.dart';
+import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/phone_login_page.dart';
+import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/exam_api/presentation/pages/exam_api_page.dart';
 import '../../features/faq/presentation/pages/faq_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
@@ -13,7 +15,9 @@ import '../../features/points/presentation/pages/buy_points_page.dart';
 import '../../features/points/presentation/pages/purchase_confirm_page.dart';
 import '../../features/points/presentation/pages/transaction_history_page.dart';
 import '../../features/premium/presentation/pages/premium_catalog_page.dart';
+import '../../features/profile/presentation/pages/edit_profile_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
+import '../../features/settings/presentation/pages/change_password_page.dart';
 import '../../features/settings/presentation/pages/language_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/settings/presentation/pages/theme_page.dart';
@@ -51,7 +55,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.login,
         pageBuilder: (context, state) => CustomTransitionPage(
           key: state.pageKey,
-          child: const PhoneLoginPage(isRegister: false),
+          child: const LoginPage(),
           transitionsBuilder: (context, animation, secondary, child) =>
               FadeTransition(opacity: animation, child: child),
           transitionDuration: const Duration(milliseconds: 250),
@@ -61,7 +65,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.register,
         pageBuilder: (context, state) => CustomTransitionPage(
           key: state.pageKey,
-          child: const PhoneLoginPage(isRegister: true),
+          child: const RegisterPage(),
           transitionsBuilder: (context, animation, secondary, child) =>
               FadeTransition(opacity: animation, child: child),
           transitionDuration: const Duration(milliseconds: 250),
@@ -145,8 +149,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: AppRoutes.editProfile,
+        builder: (context, state) => const EditProfilePage(),
+      ),
+      GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.changePassword,
+        builder: (context, state) => const ChangePasswordPage(),
       ),
       GoRoute(
         path: AppRoutes.language,

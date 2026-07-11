@@ -1,14 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
+import '../../../../shared/widgets/register_required_guard.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/entities/point_transaction_entity.dart';
 import '../providers/points_provider.dart';
 
-class TransactionHistoryPage extends ConsumerWidget {
+class TransactionHistoryPage extends ConsumerStatefulWidget {
   const TransactionHistoryPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TransactionHistoryPage> createState() =>
+      _TransactionHistoryPageState();
+}
+
+class _TransactionHistoryPageState extends ConsumerState<TransactionHistoryPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final user = ref.read(authProvider).valueOrNull;
+      if (user != null && user.isGuest) {
+        showRegisterRequiredGuard(context);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final ledger = ref.watch(pointsLedgerProvider);
 
     return Scaffold(

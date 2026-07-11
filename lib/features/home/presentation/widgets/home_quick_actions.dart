@@ -8,9 +8,9 @@ class HomeQuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      (Icons.quiz_rounded, 'Тест тапсыру (backend)', '/exam-api'),
-      (Icons.assignment_outlined, 'Тест тапсыру (демо)', '/tests'),
+      (Icons.quiz_rounded, 'Тест тапсыру', '/tests'),
       (Icons.emoji_events_rounded, 'Жетістіктер', '/achievements'),
+      (Icons.workspace_premium_rounded, 'Премиум', '/premium'),
       (Icons.add_card_rounded, 'Балл сатып алу', '/points/buy'),
     ];
     return GridView.count(
