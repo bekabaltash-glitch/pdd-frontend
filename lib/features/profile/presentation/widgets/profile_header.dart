@@ -20,6 +20,10 @@ class ProfileHeader extends StatelessWidget {
         const SizedBox(height: 12),
         Text(user.fullName.isEmpty ? user.name : user.fullName,
             style: Theme.of(context).textTheme.headlineMedium),
+            Text(user.fullName.isEmpty ? user.name : user.fullName,
+    style: Theme.of(context).textTheme.headlineMedium),
+const SizedBox(height: 2),
+Text('ID: ${user.id}', style: Theme.of(context).textTheme.bodySmall),
         if (user.email != null || user.phone != null)
           Text(user.email ?? user.phone ?? '',
               style: Theme.of(context).textTheme.bodyMedium),

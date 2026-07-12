@@ -66,8 +66,7 @@ class HomePage extends ConsumerWidget {
                 homeData.when(
                   loading: () => const SizedBox.shrink(),
                   error: (e, st) => const SizedBox.shrink(),
-                  data: (data) =>
-                      HomeContinueCard(lastResult: data.lastResult),
+                  data: (data) => const HomeContinueCard(),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 const HomeDailyTip(),

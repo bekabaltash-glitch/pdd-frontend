@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../widgets/email_field.dart';
@@ -21,7 +22,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   _ResetMethod _method = _ResetMethod.email;
   bool _isLoading = false;
 
-  Future<void> _submit() async {
+  Future<void> _submit(bool isKazakh) async {
     if (_controller.text.trim().isEmpty) return;
     setState(() => _isLoading = true);
     await Future.delayed(const Duration(milliseconds: 1000));
@@ -30,14 +31,16 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Нұсқаулық жіберілді'),
-        content: const Text(
-          'Егер аккаунт табылса, парольді қалпына келтіру нұсқаулығы жіберіледі.',
+        title: Text(isKazakh ? 'Нұсқаулық жіберілді' : 'Инструкция отправлена'),
+        content: Text(
+          isKazakh
+              ? 'Егер аккаунт табылса, парольді қалпына келтіру нұсқаулығы жіберіледі.'
+              : 'Если аккаунт найден, инструкция по восстановлению пароля будет отправлена.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Жарайды'),
+            child: Text(isKazakh ? 'Жарайды' : 'Хорошо'),
           ),
         ],
       ),
@@ -47,8 +50,29 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Парольді ұмыттыңыз ба?')),
+      appBar: AppBar(
+        title: Text(isKazakh ? 'Парольді ұмыттыңыз ба?' : 'Забыли пароль?'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Center(
+              child: SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'kk', label: Text('ҚАЗ')),
+                  ButtonSegment(value: 'ru', label: Text('РУС')),
+                ],
+                selected: {isKazakh ? 'kk' : 'ru'},
+                onSelectionChanged: (s) => ref
+                    .read(localeProvider.notifier)
+                    .setLocale(Locale(s.first)),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.screenHorizontal),
@@ -56,7 +80,9 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Тіркелген email немесе телефон нөміріңізді енгізіңіз',
+                isKazakh
+                    ? 'Тіркелген email немесе телефон нөміріңізді енгізіңіз'
+                    : 'Введите зарегистрированный email или номер телефона',
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -75,9 +101,9 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                 PhoneField(controller: _controller),
               const SizedBox(height: AppSpacing.lg),
               AppButton(
-                label: 'Жіберу',
+                label: isKazakh ? 'Жіберу' : 'Отправить',
                 isLoading: _isLoading,
-                onPressed: _submit,
+                onPressed: () => _submit(isKazakh),
               ),
             ],
           ),

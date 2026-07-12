@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../providers/login_provider.dart';
@@ -14,8 +15,29 @@ class LoginPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(loginProvider);
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
 
     return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Center(
+              child: SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'kk', label: Text('ҚАЗ')),
+                  ButtonSegment(value: 'ru', label: Text('РУС')),
+                ],
+                selected: {isKazakh ? 'kk' : 'ru'},
+                onSelectionChanged: (s) => ref
+                    .read(localeProvider.notifier)
+                    .setLocale(Locale(s.first)),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Center(
@@ -31,7 +53,7 @@ class LoginPage extends ConsumerWidget {
                         size: 64, color: Theme.of(context).colorScheme.primary),
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      'Кіру',
+                      isKazakh ? 'Кіру' : 'Вход',
                       style: Theme.of(context).textTheme.headlineLarge,
                       textAlign: TextAlign.center,
                     ),
@@ -39,7 +61,7 @@ class LoginPage extends ConsumerWidget {
                     const LoginForm(),
                     const SizedBox(height: AppSpacing.lg),
                     AppButton(
-                      label: 'Кіру',
+                      label: isKazakh ? 'Кіру' : 'Войти',
                       isLoading: state.isLoading,
                       onPressed: state.isFormValid
                           ? () async {
@@ -51,23 +73,19 @@ class LoginPage extends ConsumerWidget {
                           : null,
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    const AuthDivider(),
+                    AuthDivider(label: isKazakh ? 'немесе' : 'или'),
                     const SizedBox(height: AppSpacing.lg),
                     const SocialLoginButtons(),
                     const SizedBox(height: AppSpacing.lg),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text('Аккаунтыңыз жоқ па?'),
+                        Text(isKazakh ? 'Аккаунтыңыз жоқ па?' : 'Нет аккаунта?'),
                         TextButton(
                           onPressed: () => context.push('/register'),
-                          child: const Text('Тіркелу'),
+                          child: Text(isKazakh ? 'Тіркелу' : 'Регистрация'),
                         ),
                       ],
-                    ),
-                    TextButton(
-                      onPressed: () => context.go('/guest-setup'),
-                      child: const Text('Қонақ ретінде'),
                     ),
                   ],
                 ),

@@ -1,43 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../shared/widgets/app_card.dart';
-import '../../../tests/domain/entities/category_entity.dart';
-import '../../../tests/domain/entities/test_result_entity.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class HomeContinueCard extends StatelessWidget {
-  final TestResultEntity? lastResult;
-
-  const HomeContinueCard({super.key, this.lastResult});
+  const HomeContinueCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final categoryId = lastResult?.categoryId ?? CategoryEntity.mockCategories.first.id;
-    final category = CategoryEntity.mockCategories.firstWhere(
-      (c) => c.id == categoryId,
-      orElse: () => CategoryEntity.mockCategories.first,
-    );
-
-    return AppCard(
-      onTap: () => context.push('/tests/session/${category.id}?mode=demo'),
-      child: Row(
-        children: [
-          Icon(Icons.play_circle_fill_rounded,
-              size: 40, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  lastResult != null ? 'Жалғастыру' : 'Ұсынылған санат',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                Text(category.nameKk, style: Theme.of(context).textTheme.bodyMedium),
-              ],
+    final scheme = Theme.of(context).colorScheme;
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      onTap: () => context.push('/statistics'),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: scheme.outline),
+        ),
+        child: Row(
+          children: [
+            const Text('📊', style: TextStyle(fontSize: 28)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Статистика', style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Толық статистиканы қарау →',
+                    style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const Icon(Icons.chevron_right_rounded),
-        ],
+          ],
+        ),
       ),
     );
   }

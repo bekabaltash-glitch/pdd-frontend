@@ -27,7 +27,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   Future<void> _finish() async {
     await ref.read(onboardingIndexProvider.notifier).complete();
-    if (mounted) context.go('/guest-setup');
+    if (mounted) context.go('/login');
   }
 
   @override

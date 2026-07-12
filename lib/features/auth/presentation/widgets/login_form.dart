@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../providers/login_provider.dart';
 import '../states/login_state.dart';
 import 'email_field.dart';
@@ -29,6 +30,7 @@ class _LoginFormState extends ConsumerState<LoginForm> {
   Widget build(BuildContext context) {
     final state = ref.watch(loginProvider);
     final notifier = ref.read(loginProvider.notifier);
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -54,10 +56,12 @@ class _LoginFormState extends ConsumerState<LoginForm> {
           ),
         const SizedBox(height: 16),
         PasswordField(
-          label: 'Пароль',
+          label: isKazakh ? 'Пароль' : 'Пароль',
           controller: _passwordController,
           errorText: state.errorMessageKey != null
-              ? 'Қате email/телефон немесе пароль'
+              ? (isKazakh
+                  ? 'Қате email/телефон немесе пароль'
+                  : 'Неверный email/телефон или пароль')
               : null,
           onChanged: notifier.setPassword,
         ),
@@ -68,11 +72,11 @@ class _LoginFormState extends ConsumerState<LoginForm> {
               value: state.rememberMe,
               onChanged: (v) => notifier.toggleRememberMe(v ?? false),
             ),
-            const Text('Есте сақтау'),
+            Text(isKazakh ? 'Есте сақтау' : 'Запомнить меня'),
             const Spacer(),
             TextButton(
               onPressed: () => context.push('/forgot-password'),
-              child: const Text('Парольді ұмыттыңыз ба?'),
+              child: Text(isKazakh ? 'Парольді ұмыттыңыз ба?' : 'Забыли пароль?'),
             ),
           ],
         ),

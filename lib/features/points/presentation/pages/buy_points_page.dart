@@ -49,34 +49,39 @@ class _BuyPointsPageState extends ConsumerState<BuyPointsPage> {
     if (user == null) return;
     setState(() => _isSubmitting = true);
 
-    int points;
-    int price;
-    int bonus = 0;
-    if (_selectedPackageId != null) {
-      final pkg = PointPackageEntity.mockPackages
-          .firstWhere((p) => p.id == _selectedPackageId);
-      points = pkg.points;
-      price = pkg.priceTenge;
-      bonus = pkg.bonus;
-    } else {
-      points = _customAmount!;
-      price = PriceCalculator.calculatePrice(points);
-    }
+    try {
+      int points;
+      int price;
+      int bonus = 0;
+      if (_selectedPackageId != null) {
+        final pkg = PointPackageEntity.mockPackages
+            .firstWhere((p) => p.id == _selectedPackageId);
+        points = pkg.points;
+        price = pkg.priceTenge;
+        bonus = pkg.bonus;
+      } else {
+        points = _customAmount!;
+        price = PriceCalculator.calculatePrice(points);
+      }
 
-    await WhatsappLauncher.sendPointsRequest(
-      userId: user.id,
-      userName: user.fullName,
-      currentBalance: ref.read(pointsBalanceProvider).valueOrNull ?? 0,
-      requestedPoints: points,
-      priceTenge: price,
-      bonus: bonus,
-    );
+      await WhatsappLauncher.sendPointsRequest(
+        userId: user.id,
+        userName: user.fullName,
+        currentBalance: ref.read(pointsBalanceProvider).valueOrNull ?? 0,
+        requestedPoints: points,
+        priceTenge: price,
+        bonus: bonus,
+      );
 
-    setState(() => _isSubmitting = false);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Сұраныс жіберілді. Расталғаннан кейін балл қосылады.'),
-      ));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Сұраныс жіберілді. Расталғаннан кейін балл қосылады.'),
+        ));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
     }
   }
 

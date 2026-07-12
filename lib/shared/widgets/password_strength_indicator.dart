@@ -3,22 +3,26 @@ import '../../core/utils/password_strength.dart';
 
 class PasswordStrengthIndicator extends StatelessWidget {
   final String password;
+  final bool isKazakh;
 
-  const PasswordStrengthIndicator({super.key, required this.password});
+  const PasswordStrengthIndicator({
+    super.key,
+    required this.password,
+    this.isKazakh = true,
+  });
 
   @override
   Widget build(BuildContext context) {
     final criteria = PasswordStrengthUtil.evaluate(password);
     final strength = criteria.strength;
     final color = PasswordStrengthUtil.colorFor(strength);
-    final labelKey = PasswordStrengthUtil.labelKeyFor(strength);
 
     final checks = <(bool, String)>[
-      (criteria.minLength, '8+ таңба'),
-      (criteria.hasUpper, 'Бас әріп (A-Z)'),
-      (criteria.hasLower, 'Кіші әріп (a-z)'),
-      (criteria.hasDigit, 'Сан (0-9)'),
-      (criteria.hasSpecial, 'Арнайы таңба (!@#...)'),
+      (criteria.minLength, isKazakh ? '8+ таңба' : '8+ символов'),
+      (criteria.hasUpper, isKazakh ? 'Бас әріп (A-Z)' : 'Заглавная буква (A-Z)'),
+      (criteria.hasLower, isKazakh ? 'Кіші әріп (a-z)' : 'Строчная буква (a-z)'),
+      (criteria.hasDigit, isKazakh ? 'Сан (0-9)' : 'Цифра (0-9)'),
+      (criteria.hasSpecial, isKazakh ? 'Арнайы таңба (!@#...)' : 'Спецсимвол (!@#...)'),
     ];
 
     return Column(
@@ -35,7 +39,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          _label(labelKey),
+          _label(strength),
           style: Theme.of(context)
               .textTheme
               .bodySmall
@@ -53,12 +57,20 @@ class PasswordStrengthIndicator extends StatelessWidget {
     );
   }
 
-  String _label(String key) => switch (key) {
-        'passwordWeak' => 'Әлсіз пароль',
-        'passwordMedium' => 'Орташа пароль',
-        'passwordStrong' => 'Жақсы пароль',
-        _ => '',
+  String _label(PasswordStrength strength) {
+    if (isKazakh) {
+      return switch (strength) {
+        PasswordStrength.weak => 'Әлсіз пароль',
+        PasswordStrength.medium => 'Орташа пароль',
+        PasswordStrength.strong => 'Жақсы пароль',
       };
+    }
+    return switch (strength) {
+      PasswordStrength.weak => 'Слабый пароль',
+      PasswordStrength.medium => 'Средний пароль',
+      PasswordStrength.strong => 'Надёжный пароль',
+    };
+  }
 }
 
 class _CheckItem extends StatelessWidget {
