@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_section_header.dart';
 import '../providers/statistics_provider.dart';
@@ -13,13 +14,15 @@ class StatisticsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(statisticsProvider);
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Статистика')),
+      appBar: AppBar(title: Text(isKazakh ? 'Статистика' : 'Статистика')),
       body: SafeArea(
         child: stats.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, st) => const Center(child: Text('Қате пайда болды')),
+          error: (e, st) => Center(
+              child: Text(isKazakh ? 'Қате пайда болды' : 'Произошла ошибка')),
           data: (data) => SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.screenHorizontal),
             child: Column(
@@ -32,11 +35,11 @@ class StatisticsPage extends ConsumerWidget {
                   correctPercent: data.correctPercent,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                const AppSectionHeader(title: 'Әлсіз санаттар'),
+                AppSectionHeader(title: isKazakh ? 'Әлсіз санаттар' : 'Слабые категории'),
                 const SizedBox(height: AppSpacing.sm),
                 StatWeakCategories(weakCategories: data.weakCategories),
                 const SizedBox(height: AppSpacing.lg),
-                const AppSectionHeader(title: 'Соңғы тесттер'),
+                AppSectionHeader(title: isKazakh ? 'Соңғы тесттер' : 'Последние тесты'),
                 const SizedBox(height: AppSpacing.sm),
                 StatRecentTestsList(recent: data.recent),
               ],

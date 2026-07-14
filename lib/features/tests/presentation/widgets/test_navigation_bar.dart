@@ -4,6 +4,7 @@ import '../../../../shared/widgets/app_button.dart';
 class TestNavigationBar extends StatelessWidget {
   final bool canGoBack;
   final bool isLast;
+  final bool isKazakh;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback onOpenGrid;
@@ -12,6 +13,7 @@ class TestNavigationBar extends StatelessWidget {
     super.key,
     required this.canGoBack,
     required this.isLast,
+    required this.isKazakh,
     required this.onPrevious,
     required this.onNext,
     required this.onOpenGrid,
@@ -36,7 +38,9 @@ class TestNavigationBar extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: AppButton(
-                label: isLast ? 'Аяқтау' : 'Келесі',
+                label: isLast
+                    ? (isKazakh ? 'Аяқтау' : 'Завершить')
+                    : (isKazakh ? 'Келесі' : 'Далее'),
                 onPressed: onNext,
               ),
             ),

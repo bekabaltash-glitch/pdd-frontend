@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../core/theme/app_radius.dart';
 
-class HomeContinueCard extends StatelessWidget {
+class HomeContinueCard extends ConsumerWidget {
   const HomeContinueCard({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
     final scheme = Theme.of(context).colorScheme;
     return InkWell(
       borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -27,10 +30,13 @@ class HomeContinueCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Статистика', style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    isKazakh ? 'Статистика' : 'Статистика',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                   const SizedBox(height: 4),
                   Text(
-                    'Толық статистиканы қарау →',
+                    isKazakh ? 'Толық статистиканы қарау →' : 'Смотреть полную статистику →',
                     style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600),
                   ),
                 ],

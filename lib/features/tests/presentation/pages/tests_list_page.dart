@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_points_chip.dart';
 import '../../../points/presentation/providers/points_provider.dart';
@@ -21,10 +22,11 @@ class TestsListPage extends ConsumerWidget {
     final mode = ref.watch(testModeProvider);
     final balance = ref.watch(pointsBalanceProvider).valueOrNull ?? 0;
     final progress = ref.watch(categoryProgressProvider);
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Тесттер'),
+        title: Text(isKazakh ? 'Тесттер' : 'Тесты'),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -47,8 +49,12 @@ class TestsListPage extends ConsumerWidget {
                   horizontal: AppSpacing.screenHorizontal),
               child: Text(
                 mode == TestMode.demo
-                    ? 'Дұрыс жауап көрсетіледі, уақыт шектеусіз'
-                    : '40 сұрақ, 40 минут, дұрыс жауап жасырыңқы',
+                    ? (isKazakh
+                        ? 'Дұрыс жауап көрсетіледі, уақыт шектеусіз'
+                        : 'Правильный ответ показывается сразу, без ограничения времени')
+                    : (isKazakh
+                        ? '40 сұрақ, 40 минут, дұрыс жауап жасырыңқы'
+                        : '40 вопросов, 40 минут, ответ скрыт'),
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
@@ -56,14 +62,17 @@ class TestsListPage extends ConsumerWidget {
             Expanded(
               child: categories.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, st) => const Center(child: Text('Қате пайда болды')),
+                error: (e, st) => Center(
+                    child: Text(isKazakh ? 'Қате пайда болды' : 'Произошла ошибка')),
                 data: (list) => unlocked.when(
                   loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (e, st) => const Center(child: Text('Қате пайда болды')),
+                  error: (e, st) => Center(
+                      child: Text(isKazakh ? 'Қате пайда болды' : 'Произошла ошибка')),
                   data: (unlockedIds) => progress.when(
                     loading: () =>
                         const Center(child: CircularProgressIndicator()),
-                    error: (e, st) => const Center(child: Text('Қате пайда болды')),
+                    error: (e, st) => Center(
+                        child: Text(isKazakh ? 'Қате пайда болды' : 'Произошла ошибка')),
                     data: (progressMap) => ListView.builder(
                       padding: const EdgeInsets.all(AppSpacing.screenHorizontal),
                       itemCount: list.length,
@@ -82,6 +91,7 @@ class TestsListPage extends ConsumerWidget {
                             isUnlocked,
                             balance,
                             mode,
+                            isKazakh,
                           ),
                         );
                       },
@@ -103,6 +113,7 @@ class TestsListPage extends ConsumerWidget {
     bool isUnlocked,
     int balance,
     TestMode mode,
+    bool isKazakh,
   ) async {
     if (!isUnlocked) {
       if (balance >= cat.pricePoints) {
@@ -121,19 +132,21 @@ class TestsListPage extends ConsumerWidget {
         await showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Жеткіліксіз балл'),
-            content: Text('Сізге $deficit балл қажет'),
+            title: Text(isKazakh ? 'Жеткіліксіз балл' : 'Недостаточно баллов'),
+            content: Text(isKazakh
+                ? 'Сізге $deficit балл қажет'
+                : 'Вам нужно ещё $deficit баллов'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Болдырмау'),
+                child: Text(isKazakh ? 'Болдырмау' : 'Отмена'),
               ),
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                   context.push('/points/buy');
                 },
-                child: const Text('Балл сатып алу'),
+                child: Text(isKazakh ? 'Балл сатып алу' : 'Купить баллы'),
               ),
             ],
           ),

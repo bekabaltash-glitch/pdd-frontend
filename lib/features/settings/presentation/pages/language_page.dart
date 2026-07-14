@@ -8,9 +8,10 @@ class LanguagePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeProvider);
+    final isKazakh = locale.languageCode == 'kk';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Тіл')),
+      appBar: AppBar(title: Text(isKazakh ? 'Тіл' : 'Язык')),
       body: SafeArea(
         child: Column(
           children: [

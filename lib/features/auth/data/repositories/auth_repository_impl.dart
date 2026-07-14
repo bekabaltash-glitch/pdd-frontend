@@ -103,7 +103,6 @@ class AuthRepositoryImpl implements AuthRepository {
     if (user == null) {
       return AppFailure(AppException.validation('errorAccountNotFound'));
     }
-    // MVP: no real email/SMS sent — UI shows success message only.
     return const AppSuccess(null);
   }
 

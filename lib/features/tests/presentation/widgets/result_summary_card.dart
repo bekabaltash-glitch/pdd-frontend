@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/test_result_entity.dart';
 
-class ResultSummaryCard extends StatelessWidget {
+class ResultSummaryCard extends ConsumerWidget {
   final TestResultEntity result;
 
   const ResultSummaryCard({super.key, required this.result});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
     final scheme = Theme.of(context).colorScheme;
     return AppCard(
       child: Column(
@@ -33,7 +36,9 @@ class ResultSummaryCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                result.isPass ? 'ӨТТІ' : 'ӨТПЕДІ',
+                result.isPass
+                    ? (isKazakh ? 'ӨТТІ' : 'СДАЛ')
+                    : (isKazakh ? 'ӨТПЕДІ' : 'НЕ СДАЛ'),
                 style: TextStyle(
                   color: result.isPass ? Colors.green : Colors.red,
                   fontWeight: FontWeight.w700,
@@ -44,15 +49,15 @@ class ResultSummaryCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _stat('Дұрыс', result.correctCount, Colors.green),
-              _stat('Қате', result.wrongCount, Colors.red),
-              _stat('Өткізілді', result.skippedCount, scheme.outline),
+              _stat(context, isKazakh ? 'Дұрыс' : 'Верно', result.correctCount, Colors.green),
+              _stat(context, isKazakh ? 'Қате' : 'Неверно', result.wrongCount, Colors.red),
+              _stat(context, isKazakh ? 'Өткізілді' : 'Пропущено', result.skippedCount, scheme.outline),
             ],
           ),
           if (result.pointsEarned > 0) ...[
             const SizedBox(height: 16),
             Text(
-              '+${result.pointsEarned} Жол балы',
+              isKazakh ? '+${result.pointsEarned} Жол балы' : '+${result.pointsEarned} баллов',
               style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700),
             ),
           ],
@@ -61,7 +66,7 @@ class ResultSummaryCard extends StatelessWidget {
     ).animate().fadeIn(duration: 400.ms);
   }
 
-  Widget _stat(String label, int value, Color color) {
+  Widget _stat(BuildContext context, String label, int value, Color color) {
     return Column(
       children: [
         Text('$value',

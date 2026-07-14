@@ -87,6 +87,10 @@ class LoginPage extends ConsumerWidget {
                         ),
                       ],
                     ),
+                    TextButton(
+                      onPressed: () => context.go('/guest-setup'),
+                      child: Text(isKazakh ? 'Қонақ ретінде' : 'Как гость'),
+                    ),
                   ],
                 ),
               ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/locale_provider.dart';
 
-class AppBottomNav extends StatelessWidget {
+class AppBottomNav extends ConsumerWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
@@ -11,30 +13,31 @@ class AppBottomNav extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
     return BottomNavigationBar(
       currentIndex: currentIndex,
       onTap: onTap,
-      items: const [
+      items: [
         BottomNavigationBarItem(
-          icon: Icon(Icons.home_outlined),
-          activeIcon: Icon(Icons.home_rounded),
-          label: 'Басты',
+          icon: const Icon(Icons.home_outlined),
+          activeIcon: const Icon(Icons.home_rounded),
+          label: isKazakh ? 'Басты' : 'Главная',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.quiz_outlined),
-          activeIcon: Icon(Icons.quiz_rounded),
-          label: 'Тесттер',
+          icon: const Icon(Icons.quiz_outlined),
+          activeIcon: const Icon(Icons.quiz_rounded),
+          label: isKazakh ? 'Тесттер' : 'Тесты',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.bar_chart_outlined),
-          activeIcon: Icon(Icons.bar_chart_rounded),
-          label: 'Статистика',
+          icon: const Icon(Icons.bar_chart_outlined),
+          activeIcon: const Icon(Icons.bar_chart_rounded),
+          label: isKazakh ? 'Статистика' : 'Статистика',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.person_outline_rounded),
-          activeIcon: Icon(Icons.person_rounded),
-          label: 'Профиль',
+          icon: const Icon(Icons.person_outline_rounded),
+          activeIcon: const Icon(Icons.person_rounded),
+          label: isKazakh ? 'Профиль' : 'Профиль',
         ),
       ],
     );

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/category_entity.dart';
 
-class CategoryCard extends StatelessWidget {
+class CategoryCard extends ConsumerWidget {
   final CategoryEntity category;
   final bool isUnlocked;
   final double completion; // 0..1
@@ -19,8 +21,10 @@ class CategoryCard extends StatelessWidget {
   bool get _locked => category.isPremium && !isUnlocked;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
     final scheme = Theme.of(context).colorScheme;
+    final name = isKazakh ? category.nameKk : category.nameRu;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: AppCard(
@@ -42,10 +46,12 @@ class CategoryCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(category.nameKk, style: Theme.of(context).textTheme.titleLarge),
+                  Text(name, style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 4),
                   Text(
-                    '${category.questionCount} сұрақ • ${(completion * 100).round()}% өтілді',
+                    isKazakh
+                        ? '${category.questionCount} сұрақ • ${(completion * 100).round()}% өтілді'
+                        : '${category.questionCount} вопросов • ${(completion * 100).round()}% пройдено',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 6),

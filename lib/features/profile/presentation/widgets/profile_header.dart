@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../auth/domain/entities/user_entity.dart';
 
-class ProfileHeader extends StatelessWidget {
+class ProfileHeader extends ConsumerWidget {
   final UserEntity user;
 
   const ProfileHeader({super.key, required this.user});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
     final scheme = Theme.of(context).colorScheme;
     return Column(
       children: [
@@ -20,10 +23,8 @@ class ProfileHeader extends StatelessWidget {
         const SizedBox(height: 12),
         Text(user.fullName.isEmpty ? user.name : user.fullName,
             style: Theme.of(context).textTheme.headlineMedium),
-            Text(user.fullName.isEmpty ? user.name : user.fullName,
-    style: Theme.of(context).textTheme.headlineMedium),
-const SizedBox(height: 2),
-Text('ID: ${user.id}', style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 2),
+        Text('ID: ${user.id}', style: Theme.of(context).textTheme.bodySmall),
         if (user.email != null || user.phone != null)
           Text(user.email ?? user.phone ?? '',
               style: Theme.of(context).textTheme.bodyMedium),
@@ -35,7 +36,10 @@ Text('ID: ${user.id}', style: Theme.of(context).textTheme.bodySmall),
               color: scheme.secondary.withOpacity(0.2),
               borderRadius: BorderRadius.circular(AppRadius.full),
             ),
-            child: const Text('Қонақ', style: TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(
+              isKazakh ? 'Қонақ' : 'Гость',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
         const SizedBox(height: 8),
         Container(
@@ -44,7 +48,9 @@ Text('ID: ${user.id}', style: Theme.of(context).textTheme.bodySmall),
             color: scheme.primary.withOpacity(0.1),
             borderRadius: BorderRadius.circular(AppRadius.full),
           ),
-          child: Text('🪙 ${user.pointsBalance} Жол балы'),
+          child: Text(isKazakh
+              ? '🪙 ${user.pointsBalance} Жол балы'
+              : '🪙 ${user.pointsBalance} баллов'),
         ),
       ],
     );

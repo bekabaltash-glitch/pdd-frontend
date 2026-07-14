@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../shared/widgets/app_card.dart';
 
-class StatSummaryCards extends StatelessWidget {
+class StatSummaryCards extends ConsumerWidget {
   final int testsCompleted;
   final double averageScore;
   final int totalErrors;
@@ -16,12 +18,13 @@ class StatSummaryCards extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
     final items = [
-      ('Өтілген тесттер', '$testsCompleted'),
-      ('Орташа балл', '${averageScore.toStringAsFixed(0)}/40'),
-      ('Қателер', '$totalErrors'),
-      ('Дұрыс %', '${correctPercent.toStringAsFixed(0)}%'),
+      (isKazakh ? 'Өтілген тесттер' : 'Пройдено тестов', '$testsCompleted'),
+      (isKazakh ? 'Орташа балл' : 'Средний балл', '${averageScore.toStringAsFixed(0)}/40'),
+      (isKazakh ? 'Қателер' : 'Ошибки', '$totalErrors'),
+      (isKazakh ? 'Дұрыс %' : 'Правильно %', '${correctPercent.toStringAsFixed(0)}%'),
     ];
     return GridView.count(
       crossAxisCount: 2,

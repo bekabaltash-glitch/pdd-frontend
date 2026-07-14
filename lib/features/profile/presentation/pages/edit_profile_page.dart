@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
@@ -25,6 +26,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(profileProvider);
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
+
     if (user == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -33,16 +36,18 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
         final go = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Тіркелу керек'),
-            content: const Text('Профильді өңдеу үшін тіркелу қажет'),
+            title: Text(isKazakh ? 'Тіркелу керек' : 'Требуется регистрация'),
+            content: Text(isKazakh
+                ? 'Профильді өңдеу үшін тіркелу қажет'
+                : 'Для редактирования профиля требуется регистрация'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Болдырмау'),
+                child: Text(isKazakh ? 'Болдырмау' : 'Отмена'),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Тіркелу'),
+                child: Text(isKazakh ? 'Тіркелу' : 'Регистрация'),
               ),
             ],
           ),
@@ -66,7 +71,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Профильді өңдеу')),
+      appBar: AppBar(title: Text(isKazakh ? 'Профильді өңдеу' : 'Редактировать профиль')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.screenHorizontal),
@@ -80,16 +85,16 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                 child: const Icon(Icons.person_rounded, size: 40),
               ),
               const SizedBox(height: AppSpacing.lg),
-              AppTextField(label: 'Аты', controller: _name),
+              AppTextField(label: isKazakh ? 'Аты' : 'Имя', controller: _name),
               const SizedBox(height: AppSpacing.md),
-              AppTextField(label: 'Тегі', controller: _surname),
+              AppTextField(label: isKazakh ? 'Тегі' : 'Фамилия', controller: _surname),
               const SizedBox(height: AppSpacing.md),
-              AppTextField(label: 'Телефон', controller: _phone),
+              AppTextField(label: isKazakh ? 'Телефон' : 'Телефон', controller: _phone),
               const SizedBox(height: AppSpacing.md),
               AppTextField(label: 'Email', controller: _email),
               const SizedBox(height: AppSpacing.lg),
               AppButton(
-                label: 'Сақтау',
+                label: isKazakh ? 'Сақтау' : 'Сохранить',
                 isLoading: _isSaving,
                 onPressed: () async {
                   setState(() => _isSaving = true);
@@ -103,8 +108,9 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                   await ref.read(authProvider.notifier).refresh();
                   setState(() => _isSaving = false);
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('Сақталды')));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(isKazakh ? 'Сақталды' : 'Сохранено')),
+                    );
                     context.pop();
                   }
                 },

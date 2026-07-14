@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../domain/entities/question_entity.dart';
 
-class QuestionCard extends StatelessWidget {
+class QuestionCard extends ConsumerWidget {
   final QuestionEntity question;
 
   const QuestionCard({super.key, required this.question});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -18,7 +21,8 @@ class QuestionCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
         ],
-        Text(question.textKk, style: Theme.of(context).textTheme.titleLarge),
+        Text(isKazakh ? question.textKk : question.textRu,
+            style: Theme.of(context).textTheme.titleLarge),
       ],
     );
   }

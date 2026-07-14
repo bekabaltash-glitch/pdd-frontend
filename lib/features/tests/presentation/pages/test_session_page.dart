@@ -6,6 +6,7 @@ import '../providers/test_session_provider.dart';
 import '../widgets/question_card.dart';
 import '../widgets/test_navigation_bar.dart';
 import '../widgets/test_progress_header.dart';
+import '../../../../core/providers/locale_provider.dart';
 
 class TestSessionPage extends ConsumerWidget {
   final String categoryId;
@@ -43,6 +44,8 @@ class TestSessionPage extends ConsumerWidget {
     final arg = (categoryId: categoryId, mode: mode);
     final asyncState = ref.watch(testSessionProvider(arg));
     final notifier = ref.read(testSessionProvider(arg).notifier);
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
+    
 
     return PopScope(
       canPop: false,
@@ -91,7 +94,7 @@ class TestSessionPage extends ConsumerWidget {
                               tileState = AnswerTileState.selected;
                             }
                             return AnswerOptionTile(
-                              text: answer.textKk,
+                              text: isKazakh ? answer.textKk : answer.textRu,
                               tileState: tileState,
                               onTap: () => notifier.selectAnswer(i),
                             );
@@ -103,6 +106,7 @@ class TestSessionPage extends ConsumerWidget {
                   TestNavigationBar(
                     canGoBack: session.currentIndex > 0 && isDemo,
                     isLast: data.isLastQuestion,
+                    isKazakh: isKazakh,
                     onPrevious: notifier.previous,
                     onOpenGrid: () => showModalBottomSheet(
                       context: context,

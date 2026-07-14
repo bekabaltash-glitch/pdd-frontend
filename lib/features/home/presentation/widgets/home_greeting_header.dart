@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/locale_provider.dart';
 
-class HomeGreetingHeader extends StatelessWidget {
+class HomeGreetingHeader extends ConsumerWidget {
   final String name;
 
   const HomeGreetingHeader({super.key, required this.name});
 
-  String get _greeting {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'Қайырлы таң';
-    if (hour < 18) return 'Қайырлы күн';
-    return 'Қайырлы кеш';
-  }
-
   @override
-  Widget build(BuildContext context) {
-    return Text(
-      '$_greeting, $name!',
-      style: Theme.of(context).textTheme.headlineMedium,
-    );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
+    final hour = DateTime.now().hour;
+    String greeting;
+    if (isKazakh) {
+      greeting = hour < 12 ? 'Қайырлы таң' : (hour < 18 ? 'Қайырлы күн' : 'Қайырлы кеш');
+    } else {
+      greeting = hour < 12 ? 'Доброе утро' : (hour < 18 ? 'Добрый день' : 'Добрый вечер');
+    }
+    return Text('$greeting, $name!', style: Theme.of(context).textTheme.headlineMedium);
   }
 }

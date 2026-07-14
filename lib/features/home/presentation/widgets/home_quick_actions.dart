@@ -1,16 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 
-class HomeQuickActions extends StatelessWidget {
+class HomeQuickActions extends ConsumerWidget {
   const HomeQuickActions({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
     final items = [
-      ('📚', 'Тренировка', 'Сұрақтарды өз қарқыныңызбен оқыңыз', AppColors.secondary, '/tests'),
-      ('📝', 'Емтихан', '40 сұрақ, 40 минут', AppColors.primary, '/tests'),
+      (
+        '📚',
+        isKazakh ? 'Тренировка' : 'Тренировка',
+        isKazakh ? 'Сұрақтарды өз қарқыныңызбен оқыңыз' : 'Изучайте вопросы в своём темпе',
+        AppColors.secondary,
+        '/tests',
+      ),
+      (
+        '📝',
+        isKazakh ? 'Емтихан' : 'Экзамен',
+        isKazakh ? '40 сұрақ, 40 минут' : '40 вопросов, 40 минут',
+        AppColors.primary,
+        '/tests',
+      ),
     ];
 
     return Column(
@@ -46,10 +61,7 @@ class HomeQuickActions extends StatelessWidget {
                               const SizedBox(height: 4),
                               Text(
                                 item.$3,
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 13,
-                                ),
+                                style: const TextStyle(color: Colors.white70, fontSize: 13),
                               ),
                             ],
                           ),

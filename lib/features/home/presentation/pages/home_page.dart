@@ -25,6 +25,14 @@ class HomePage extends ConsumerWidget {
       appBar: AppBar(
         title: HomeGreetingHeader(name: user?.name ?? 'Қонақ'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Хабарландырулар жақында қосылады')),
+              );
+            },
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(child: AppPointsChip(balance: balance)),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../shared/widgets/app_card.dart';
 
-class HomeStreakCard extends StatelessWidget {
+class HomeStreakCard extends ConsumerWidget {
   final int streakDays;
 
   const HomeStreakCard({super.key, required this.streakDays});
@@ -13,7 +15,8 @@ class HomeStreakCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
     return AppCard(
       child: Row(
         children: [
@@ -23,8 +26,10 @@ class HomeStreakCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('$streakDays күн қатарынан',
-                    style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  isKazakh ? '$streakDays күн қатарынан' : '$streakDays дней подряд',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const SizedBox(height: 4),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
@@ -34,8 +39,10 @@ class HomeStreakCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text('Келесі белес: $_nextMilestone күн',
-                    style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  isKazakh ? 'Келесі белес: $_nextMilestone күн' : 'Следующая цель: $_nextMilestone дней',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ],
             ),
           ),

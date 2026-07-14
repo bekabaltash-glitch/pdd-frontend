@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../domain/entities/test_result_entity.dart';
 import '../widgets/result_summary_card.dart';
 
-class TestResultPage extends StatelessWidget {
+class TestResultPage extends ConsumerWidget {
   final TestResultEntity result;
 
   const TestResultPage({super.key, required this.result});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isKazakh = ref.watch(localeProvider).languageCode == 'kk';
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -23,20 +26,20 @@ class TestResultPage extends StatelessWidget {
               ResultSummaryCard(result: result),
               const SizedBox(height: AppSpacing.lg),
               AppButton(
-                label: 'Қателерді қарау',
+                label: isKazakh ? 'Қателерді қарау' : 'Посмотреть ошибки',
                 onPressed: () =>
                     context.push('/tests/review/${result.sessionId}', extra: result),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppButton(
-                label: 'Қайта тапсыру',
+                label: isKazakh ? 'Қайта тапсыру' : 'Пройти заново',
                 variant: AppButtonVariant.secondary,
                 onPressed: () => context.pop(),
               ),
               const SizedBox(height: AppSpacing.sm),
               TextButton(
                 onPressed: () => context.go('/home'),
-                child: const Text('Басты бетке'),
+                child: Text(isKazakh ? 'Басты бетке' : 'На главную'),
               ),
             ],
           ),
